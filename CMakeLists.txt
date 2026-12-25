@@ -1,34 +1,34 @@
-# test_AudioRecorder: tests of the Audio Recorder (plain assert(), no framework).
-# The program lives in a SIBLING repository (src_AudioRecorder); the documentation in another sibling
-# (doc_AudioRecorder). Nothing is nested; override the paths with the cache variables.
+# test-audio-recorder: tests of the Audio Recorder (plain assert(), no framework).
+# The program lives in a SIBLING repository (src-audio-recorder); the documentation in another sibling
+# (doc-audio-recorder). Nothing is nested; override the paths with the cache variables.
 #
-#   cmake -S test_AudioRecorder -B build -G Ninja && cmake --build build && ctest --test-dir build
+#   cmake -S test-audio-recorder -B build -G Ninja && cmake --build build && ctest --test-dir build
 #
-# src_AudioRecorder needs its submodule checked out (git submodule update --init --recursive) and, for
-# the GUI, the sibling repositories src_VkCanvasLbLaw and src_VulkanFontEngine (or -DVK_CANVAS_DIR=...).
+# src-audio-recorder needs its submodule checked out (git submodule update --init --recursive) and, for
+# the GUI, the sibling repositories src-vulkan-canvas-engine and src-vulkan-font-engine (or -DVK_CANVAS_DIR=...).
 # -DRECORDER_BUILD_APP=OFF builds only the engine and the tests (no Vulkan/Wayland/slangc).
 cmake_minimum_required(VERSION 3.22)
 project(audio_recorder_tests LANGUAGES C CXX)
 
-set(RECORDER_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_AudioRecorder" CACHE PATH
-    "Path of the Audio Recorder repository (src_AudioRecorder)")
-set(RECORDER_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_AudioRecorder" CACHE PATH
-    "Path of the Audio Recorder documentation repository (doc_AudioRecorder)")
+set(RECORDER_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-audio-recorder" CACHE PATH
+    "Path of the Audio Recorder repository (src-audio-recorder)")
+set(RECORDER_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-audio-recorder" CACHE PATH
+    "Path of the Audio Recorder documentation repository (doc-audio-recorder)")
 
 get_filename_component(RECORDER_SRC_DIR "${RECORDER_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(RECORDER_DOC_DIR "${RECORDER_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${RECORDER_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${RECORDER_SRC_DIR}/core/session.cc")
   message(FATAL_ERROR
-    "test_AudioRecorder: the program (src_AudioRecorder) was not found at '${RECORDER_SRC_DIR}'.\n"
-    "Clone/place src_AudioRecorder next to test_AudioRecorder, or pass -DRECORDER_SRC_DIR=/path/to/src_AudioRecorder.")
+    "test-audio-recorder: the program (src-audio-recorder) was not found at '${RECORDER_SRC_DIR}'.\n"
+    "Clone/place src-audio-recorder next to test-audio-recorder, or pass -DRECORDER_SRC_DIR=/path/to/src-audio-recorder.")
 endif()
 if(NOT EXISTS "${RECORDER_SRC_DIR}/audioengine/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_AudioRecorder: the audioengine submodule of '${RECORDER_SRC_DIR}' is empty. Run:\n"
+    "test-audio-recorder: the audioengine submodule of '${RECORDER_SRC_DIR}' is empty. Run:\n"
     "  git -C ${RECORDER_SRC_DIR} submodule update --init --recursive")
 endif()
 if(NOT EXISTS "${RECORDER_DOC_DIR}/audit.tex")
-  message(STATUS "test_AudioRecorder: doc_AudioRecorder not found at '${RECORDER_DOC_DIR}' (no test needs it).")
+  message(STATUS "test-audio-recorder: doc-audio-recorder not found at '${RECORDER_DOC_DIR}' (no test needs it).")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -72,6 +72,6 @@ if(TARGET ae_flac)
     add_test(NAME multi_test COMMAND multi_test)
     add_test(NAME multi_session_test COMMAND multi_session_test)
 else()
-    message(FATAL_ERROR "test_AudioRecorder: target ae_flac missing (libFLAC submodule not checked out in the engine: "
+    message(FATAL_ERROR "test-audio-recorder: target ae_flac missing (libFLAC submodule not checked out in the engine: "
                         "git -C ${RECORDER_SRC_DIR}/audioengine submodule update --init).")
 endif()
