@@ -44,6 +44,19 @@ find_package(Threads REQUIRED)
 
 # The program (engine, recorder_core, and the app unless RECORDER_BUILD_APP=OFF) as a subproject.
 add_subdirectory("${RECORDER_SRC_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/program")
+
+# Developer tools (moved out of src-audio-recorder): headless capture for hardware verification and the offline
+# multi-interface session aligner.
+set(AE_ROOT "${RECORDER_SRC_DIR}/audioengine")
+if(TARGET recorder_core)
+  add_executable(multi_capture tools/multi_capture.cc)
+  target_link_libraries(multi_capture PRIVATE recorder_core)
+endif()
+if(TARGET ae_flac)
+  add_executable(session_align tools/session_align.cc "${RECORDER_SRC_DIR}/core/align.cc")
+  target_include_directories(session_align PRIVATE "${RECORDER_SRC_DIR}/core" ${AE_ROOT}/backends/flac ${AE_ROOT}/core/include)
+  target_link_libraries(session_align PRIVATE ae_flac)
+endif()
 set(SRC     "${RECORDER_SRC_DIR}")
 set(AE_ROOT "${RECORDER_SRC_DIR}/audioengine")
 
