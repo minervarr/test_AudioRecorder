@@ -23,21 +23,15 @@ options=('!lto' '!debug')
 install=audio-recorder.install
 
 _repo="git+${url}.git"
-_canvas="git+https://github.com/minervarr/src_VkCanvasLbLaw.git"
-_fonts="git+https://github.com/minervarr/src_VulkanFontEngine.git"
 if [[ -n "${AUDIO_RECORDER_LOCAL_SRC:-}" ]]; then
     _repo="git+file://${AUDIO_RECORDER_LOCAL_SRC}"
-    _canvas="git+file://$(dirname "${AUDIO_RECORDER_LOCAL_SRC}")/src_VkCanvasLbLaw"
-    _fonts="git+file://$(dirname "${AUDIO_RECORDER_LOCAL_SRC}")/src_VulkanFontEngine"
 fi
-# The shared libraries are cloned NEXT TO the app: its CMakeLists.txt finds them there by default (T30).
-# The app repository (src_linux_AudioRecorder) carries src_AudioRecorder and src_AudioEngine as submodules.
+# The app repository (src_linux_AudioRecorder) carries src_AudioRecorder, src_VkCanvasLbLaw
+# (with src_VulkanFontEngine nested) and, through src_AudioRecorder, src_AudioEngine as submodules.
 source=("src_linux_AudioRecorder::${_repo}#branch=main"
-        "src_VkCanvasLbLaw::${_canvas}#branch=main"
-        "src_VulkanFontEngine::${_fonts}#branch=main"
         'audio-recorder.desktop'
         'audio-recorder.svg')
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
 
 _slangc() {
     command -v slangc 2>/dev/null && return
@@ -52,7 +46,6 @@ prepare() {
     cd "$srcdir/src_linux_AudioRecorder"
     _slangc >/dev/null || { echo "slangc not found: install shader-slang or shader-slang-bin" >&2; return 1; }
     git submodule update --init --recursive
-    ( cd "$srcdir/src_VulkanFontEngine" && git submodule update --init --recursive )
 }
 
 build() {
